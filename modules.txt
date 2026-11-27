@@ -1,0 +1,7 @@
+# Use one GitHub repository address per line in the form https://github.com/<owner>/<repository>.
+# Add each new address at the end of the list.
+# The catalog skips empty lines and lines that start with #.
+https://github.com/AllExtensions/AllExtensions_RestedXP
+https://github.com/AllExtensions/AllExtensions_Almanac
+https://github.com/AllExtensions/AllExtensions_QoL
+https://github.com/AllExtensions/AllExtensions_ItemTree

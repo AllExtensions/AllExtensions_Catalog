@@ -1,0 +1,54 @@
+name: Check the list
+
+on:
+  pull_request:
+    paths:
+      - modules.txt
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the list of the pull request
+        uses: actions/checkout@v7
+        with:
+          path: new
+          persist-credentials: false
+
+      - name: Get the list of the base branch
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+          persist-credentials: false
+
+      - name: Get the check from AllExtensions
+        uses: actions/checkout@v7
+        with:
+          repository: AllExtensions/AllExtensions
+          ref: develop
+          path: core
+          persist-credentials: false
+
+      - name: Check the new lines
+        run: |
+          for list in new/modules.txt base/modules.txt; do
+            if [ -L "$list" ] || [ ! -f "$list" ]; then
+              echo "::error::$list must be a plain file."
+              exit 1
+            fi
+          done
+          set +e
+          python3 core/tools/catalog.py check new/modules.txt --base base/modules.txt > "$RUNNER_TEMP/report.md"
+          code=$?
+          set -e
+          cat "$RUNNER_TEMP/report.md"
+          cat "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$code" -eq 2 ]; then
+            echo "::error::A repository could not be read. Run the job again."
+            exit 1
+          fi
+          exit "$code"
